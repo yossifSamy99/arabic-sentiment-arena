@@ -205,28 +205,36 @@ label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
 .cmp-table td { padding:.6rem 1rem; border-bottom:1px solid var(--border); color:var(--tp); }
 .cmp-table tr:last-child td { border-bottom:none; }
 
-/* ── Dropdown: منع تداخل السهم مع النص ── */
-.gradio-container select,
-.gradio-container [data-testid="dropdown"] input,
-.gradio-container .gr-dropdown input {
-    padding-left: 2.2rem !important;
+/* ── Dropdown: إبعاد اسم العمود الإنجليزي عن السهم ── */
+.gradio-container .wrap:has(input[role="listbox"]) .wrap-inner {
+    position: relative !important;
+}
+
+.gradio-container input[role="listbox"],
+.gradio-container .wrap:has(input[role="listbox"]) .secondary-wrap,
+.gradio-container .wrap:has(input[role="listbox"]) .secondary-wrap span {
+    width: 100% !important;
+    text-align: right !important;
+    direction: ltr !important;
+    unicode-bidi: plaintext !important;
     padding-right: .75rem !important;
+    padding-left: 2.6rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
     text-overflow: ellipsis !important;
 }
-/* السهم على اليسار (RTL) */
-.gradio-container [data-testid="dropdown"] svg,
-.gradio-container .gr-dropdown svg {
-    left: .6rem !important;
+
+/* تثبيت السهم في أقصى اليسار بعيداً عن النص */
+.gradio-container .wrap:has(input[role="listbox"]) svg.dropdown-arrow,
+.gradio-container .wrap:has(input[role="listbox"]) > .wrap-inner > svg {
+    position: absolute !important;
+    left: .75rem !important;
     right: auto !important;
-    pointer-events: none;
-    flex-shrink: 0;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    pointer-events: none !important;
 }
-/* wrapper الـ dropdown — منع التزاحم */
-.gradio-container [data-testid="dropdown"],
-.gradio-container .gr-dropdown {
-    position: relative;
-    overflow: visible !important;
-}
+"""
 
 # ══════════════════════════════════════════════════════════════
 # Constants
