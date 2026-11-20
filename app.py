@@ -267,6 +267,15 @@ SAMPLE_TWEETS = {
     "ساركازم — لهجة مختلطة 🙄":   "يعني بعد انتظار ساعتين الأكل يوصل بارد! شابوه بجد على الاحترافية 🙄",
 }
 
+# ثوابت تقدير الوقت (تقدر تعدلها يدوياً حسب سرعة السيرفر)
+SEC_PER_ROW_TRAIN = 0.022   # ~22 ثانية لكل 1000 صف في التدريب (CAMeLBERT CPU)
+SEC_PER_ROW_BATCH = {
+    "tfidf":     0.0005,    # سريع جداً
+    "fasttext":  0.001,
+    "bilstm":    0.003,
+    "camelbert": 0.020,     # ~20 ثانية لكل 1000 صف
+}
+
 # ══════════════════════════════════════════════════════════════
 # Model loaders
 # ══════════════════════════════════════════════════════════════
@@ -465,8 +474,6 @@ def make_lat_chart(df: pd.DataFrame):
 def make_scatter_chart(df: pd.DataFrame):
     keys   = ["tfidf", "fasttext", "bilstm", "camelbert"]
     colors = [MODEL_COLORS.get(k, "#58A6FF") for k in keys]
-    # textposition مختلف لكل نقطة عشان الـ labels ما تتداخلش
-    # TF-IDF و Bi-LSTM قريبين من بعض في الـ X → نحط واحد فوق وواحد تحت
     text_positions = ["top center", "bottom center", "top center", "bottom center"]
     fig = go.Figure()
     for i, (_, row) in enumerate(df.iterrows()):
@@ -539,24 +546,25 @@ def on_example_select(key: str) -> str:
 def on_mode_change(mode: str):
     return gr.update(visible=(mode == "نموذج واحد"))
 
-def run_analysis(tweet: str, mode: str, single_key: str):
+def run_analysis(tweet: str, mode: str, single_key: str, progress=gr.Progress()):
     if not tweet or not tweet.strip():
         return '<div class="stat-box stat-error">⚠️ من فضلك اكتب نص التويتة أولاً.</div>', ""
     keys = list(MODEL_OPTIONS.keys()) if mode == "مقارنة الأربعة" else [single_key]
     results = []
-    for key in keys:
+    for i, key in enumerate(keys):
+        progress(i / len(keys), desc=f"⚙️ جاري التحليل بـ {MODEL_SHORT.get(key, key)} (قد يستغرق ثوانٍ عند أول تشغيل)...")
         results.append(get_model(key).predict(tweet))
+    progress(1.0, desc="✅ اكتمل التحليل")
+
     cards = result_cards_html(results, keys)
     mono = "font-family:'IBM Plex Mono',monospace;"
-    rows_list = []
-    for r in results:
-        rows_list.append(
-            f"<tr><td>{r['model_name']}</td>"
-            f"<td>{r['label']}</td>"
-            f"<td style='{mono}'>{r['confidence']*100:.1f}%</td>"
-            f"<td style='{mono}'>{r['latency_ms']} ms</td></tr>"
-        )
-    rows = "".join(rows_list)
+    rows = "".join(
+        f"<tr><td>{r['model_name']}</td>"
+        f"<td>{r['label']}</td>"
+        f"<td style='{mono}'>{r['confidence']*100:.1f}%</td>"
+        f"<td style='{mono}'>{r['latency_ms']} ms</td></tr>"
+        for r in results
+    )
     detail = (
         '<hr class="divider" style="margin-top:1.2rem;">'
         '<div class="sec-title">تفاصيل النتائج</div>'
@@ -571,19 +579,28 @@ def inspect_batch(file):
         return gr.Dropdown(choices=[], value=None), ""
     df = pd.read_csv(file.name, nrows=5)
     cols = list(df.columns)
-    return gr.Dropdown(choices=cols, value=cols[0] if cols else None), \
-           '<div class="stat-box stat-info">📄 تم التحميل — اختر عمود النصوص</div>'
+    return (
+        gr.Dropdown(choices=cols, value=cols[0] if cols else None),
+        '<div class="stat-box stat-info">📄 تم التحميل — اختر عمود النصوص</div>',
+    )
 
-def run_batch(file, text_col: str, model_key: str):
+def run_batch(file, text_col: str, model_key: str, progress=gr.Progress(track_tqdm=True)):
     if file is None or not text_col:
         return '<div class="stat-box stat-error">⚠️ ارفع ملف واختر عمود النصوص أولاً.</div>', None
+    progress(0.10, desc="📂 جاري قراءة الملف...")
     df = pd.read_csv(file.name, nrows=MAX_BATCH_PREDICT_ROWS)
     texts = df[text_col].fillna("").astype(str).tolist()
+
+    est_sec = max(2, int(len(df) * SEC_PER_ROW_BATCH.get(model_key, 0.01)))
+    progress(0.30, desc=f"⚡ جاري التنبؤ على {len(df)} صف (الوقت المتوقع ~{est_sec} ثانية)...")
     preds = get_model(model_key).predict_batch(texts)
+
+    progress(0.90, desc="💾 جاري تجهيز ملف النتائج...")
     df["predicted_label"] = [p["label"] for p in preds]
     df["confidence"]      = [p["confidence"] for p in preds]
     out = os.path.join(tempfile.gettempdir(), f"preds_{model_key}.csv")
     df.to_csv(out, index=False, encoding="utf-8-sig")
+    progress(1.0, desc="✅ اكتمل التنبؤ")
     return f'<div class="stat-box stat-success">✅ تم التنبؤ على {len(df)} صف</div>', out
 
 def inspect_trainer(file):
@@ -595,18 +612,28 @@ def inspect_trainer(file):
     l = cols[1] if len(cols) > 1 else t
     return gr.Dropdown(choices=cols, value=t), gr.Dropdown(choices=cols, value=l)
 
-def run_training(file, text_col: str, label_col: str):
+def run_training(file, text_col: str, label_col: str, progress=gr.Progress(track_tqdm=True)):
     if file is None:
         return '<div class="stat-box stat-error">⚠️ ارفع ملف CSV أولاً.</div>', None, None, None, None
     try:
+        progress(0.05, desc="📂 جاري قراءة وتجهيز البيانات...")
         df = pd.read_csv(file.name)
+        est_sec = max(5, int(len(df) * SEC_PER_ROW_TRAIN))
+
+        progress(0.15, desc=f"🧠 جاري تحميل CAMeLBERT ({len(df)} صف — متوقع ~{est_sec} ثانية)...")
         tok, enc = get_encoder()
+
+        progress(0.30, desc=f"⚡ جاري استخراج Embeddings وتدريب النموذجين (متوقع ~{est_sec} ثانية)...")
         bundle = train_dual_custom_models(df, text_col, label_col, tok, enc)
+
+        progress(0.92, desc="📊 جاري بناء جدول ورسوم المقارنة...")
         t, c   = bundle["tfidf"], bundle["camelbert_emb"]
         t_win  = t["accuracy"] >= c["accuracy"]
+
         def _h(v, w):
             clr = "#3FB950" if w else "var(--tp)"
             return f'<b style="color:{clr};">{v*100:.2f}%</b>'
+
         cmp = (
             '<table class="cmp-table"><thead><tr>'
             '<th>النموذج</th><th>Accuracy</th><th>Macro F1</th><th>وقت التدريب</th><th>Latency</th>'
@@ -623,11 +650,20 @@ def run_training(file, text_col: str, label_col: str):
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["avg_latency_ms"]} ms</td></tr>'
             '</tbody></table>'
         )
-        status = (f'<div class="stat-box stat-success">'
-                  f'✅ تدريب على {bundle["dataset_info"]["train_rows"]} صف'
-                  f' | تقييم على {bundle["dataset_info"]["val_rows"]} صف</div>')
-        return status, cmp, make_cmp_chart(t, c), bundle, \
-               '<div class="stat-box stat-info">💡 اكتب جملة أدناه لاختبار النموذجين</div>'
+        status = (
+            f'<div class="stat-box stat-success">'
+            f'✅ تدريب على {bundle["dataset_info"]["train_rows"]} صف'
+            f' | تقييم على {bundle["dataset_info"]["val_rows"]} صف</div>'
+        )
+        fig = make_cmp_chart(t, c)
+        progress(1.0, desc="✅ اكتمل التدريب بنجاح")
+        return (
+            status,
+            cmp,
+            fig,
+            bundle,
+            '<div class="stat-box stat-info">💡 اكتب جملة أدناه لاختبار النموذجين</div>',
+        )
     except GuardrailError as ge:
         return f'<div class="stat-box stat-error">⚠️ {ge}</div>', None, None, None, None
     except Exception as ex:
@@ -647,30 +683,35 @@ def inspect_custom_batch(file):
         return gr.Dropdown(choices=[], value=None), ""
     df = pd.read_csv(file.name, nrows=3)
     cols = list(df.columns)
-    return (gr.Dropdown(choices=cols, value=cols[0] if cols else None),
-            '<div class="stat-box stat-info">📄 تم التحميل — اختر عمود النصوص</div>')
+    return (
+        gr.Dropdown(choices=cols, value=cols[0] if cols else None),
+        '<div class="stat-box stat-info">📄 تم التحميل — اختر عمود النصوص</div>',
+    )
 
-def run_custom_batch(file, text_col: str, model_choice: str, bundle):
+def run_custom_batch(file, text_col: str, model_choice: str, bundle, progress=gr.Progress(track_tqdm=True)):
     if bundle is None:
         return '<div class="stat-box stat-error">⚠️ درّب النماذج أولاً.</div>', None
     if file is None or not text_col:
         return '<div class="stat-box stat-error">⚠️ ارفع ملف واختر عمود النصوص.</div>', None
 
+    progress(0.10, desc="📂 جاري قراءة الملف...")
     df = pd.read_csv(file.name, nrows=MAX_BATCH_PREDICT_ROWS)
     texts = df[text_col].fillna("").astype(str).tolist()
     tok, enc = get_encoder()
 
     results_list = []
     if model_choice in ("كلا النموذجين", "TF-IDF"):
+        progress(0.25, desc="⚡ جاري التنبؤ بنموذج TF-IDF...")
         pipe = bundle["tfidf"]["pipeline"]
         from core.preprocessing import clean_classical
-        import numpy as np
         cleaned = [clean_classical(t) for t in texts]
         probs = pipe.predict_proba(cleaned)
         preds = pipe.predict(cleaned)
         results_list.append(("tfidf", preds, [p[i] for p, i in zip(probs, [list(pipe.classes_).index(pr) for pr in preds])]))
 
     if model_choice in ("كلا النموذجين", "CAMeLBERT Emb"):
+        est_sec = max(3, int(len(df) * SEC_PER_ROW_BATCH["camelbert"]))
+        progress(0.45, desc=f"🧠 جاري استخراج Embeddings لـ {len(df)} صف (متوقع ~{est_sec} ثانية)...")
         from core.live_trainer import extract_camelbert_embeddings
         clf = bundle["camelbert_emb"]["classifier"]
         embs = extract_camelbert_embeddings(texts, tok, enc)
@@ -678,6 +719,7 @@ def run_custom_batch(file, text_col: str, model_choice: str, bundle):
         preds = clf.predict(embs)
         results_list.append(("camelbert", preds, [p[i] for p, i in zip(probs, [list(clf.classes_).index(pr) for pr in preds])]))
 
+    progress(0.90, desc="💾 جاري حفظ ملف النتائج...")
     for key, preds, confs in results_list:
         short = MODEL_SHORT.get(key, key)
         df[f"label_{short}"]      = preds
@@ -685,6 +727,7 @@ def run_custom_batch(file, text_col: str, model_choice: str, bundle):
 
     out = os.path.join(tempfile.gettempdir(), "custom_batch_preds.csv")
     df.to_csv(out, index=False, encoding="utf-8-sig")
+    progress(1.0, desc="✅ اكتمل التنبؤ")
     return f'<div class="stat-box stat-success">✅ تم التنبؤ على {len(df)} صف</div>', out
 
 # ══════════════════════════════════════════════════════════════
