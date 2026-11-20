@@ -234,6 +234,48 @@ label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
     transform: translateY(-50%) !important;
     pointer-events: none !important;
 }
+/* ── Progress Bar: إلغاء البرتقالي وتنسيقه مع ثيم التطبيق ── */
+.gradio-container {
+    --color-accent: #58A6FF !important;
+    --color-accent-soft: rgba(88, 166, 255, 0.14) !important;
+}
+
+.gradio-container .progress-text,
+.gradio-container .meta-text {
+    color: var(--tp) !important;
+    font-family: 'IBM Plex Sans Arabic', 'IBM Plex Mono', sans-serif !important;
+    font-size: .82rem !important;
+}
+
+.gradio-container .progress-level {
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 999px !important;
+    height: 10px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    margin-top: .4rem !important;
+}
+
+.gradio-container .progress-level-inner {
+    height: 100% !important;
+    background: transparent !important;
+}
+
+.gradio-container .progress-bar {
+    background: linear-gradient(90deg, #58A6FF, #3FB950) !important;
+    height: 100% !important;
+    border-radius: 999px !important;
+    transition: width .25s ease !important;
+}
+
+.gradio-container .eta-bar {
+    background: rgba(88, 166, 255, 0.12) !important;
+}
+
+.gradio-container .generating {
+    border-color: var(--accent) !important;
+}
 """
 
 # ══════════════════════════════════════════════════════════════
