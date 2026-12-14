@@ -37,102 +37,113 @@ BENCHMARK_FILE_PATH = os.path.join(_HERE, "artifacts", "benchmark_results.json")
 # CSS
 # ══════════════════════════════════════════════════════════════
 CUSTOM_CSS = """
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
-    --bg:      #0D1117;
-    --surface: #161B22;
-    --surface2:#1C2333;
-    --border:  #30363D;
-    --accent:  #58A6FF;
-    --pos:     #3FB950;
-    --neg:     #F85149;
-    --neu:     #58A6FF;
-    --gold:    #E3B341;
-    --tp:      #E6EDF3;
-    --tm:      #8B949E;
+    --bg:      #101820;
+    --surface: rgba(255,255,255,.035);
+    --surface2:rgba(255,255,255,.06);
+    --border:  rgba(192,210,221,.13);
+    --accent:  #4dd4bf;
+    --pos:     #34d399;
+    --neg:     #ff6b6b;
+    --neu:     #4dd4bf;
+    --gold:    #ffbd69;
+    --tp:      #e8edf2;
+    --tm:      #9aa8b5;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 body, .gradio-container {
     font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif !important;
-    background: var(--bg) !important;
     color: var(--tp) !important;
     direction: rtl;
+    background:
+        radial-gradient(900px 480px at 90% -8%, rgba(77,212,191,.12), transparent 62%),
+        radial-gradient(800px 460px at 0% 12%, rgba(255,189,105,.08), transparent 60%),
+        linear-gradient(160deg, #101820 0%, #111923 55%, #11151d 100%) !important;
 }
+body { background: #101820 !important; }
 .gradio-container { max-width: 1400px !important; margin: 0 auto !important; padding: 0 1.5rem 3rem !important; }
 footer { display: none !important; }
 
 /* ── Hero ── */
 .hero-wrap {
-    background: linear-gradient(135deg, #161B22 0%, #1C2333 60%, #0D1117 100%);
-    border: 1px solid var(--border); border-radius: 16px;
-    padding: 1.75rem 2rem; margin-bottom: 1.5rem;
+    background: linear-gradient(120deg, rgba(28,48,57,.94), rgba(25,34,43,.86));
+    border: 1px solid var(--border); border-radius: 22px;
+    padding: 1.9rem 2.2rem; margin-bottom: 1.5rem;
     position: relative; overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,.2);
 }
 .hero-wrap::before {
     content:''; position:absolute; top:-70px; right:-70px;
     width:240px; height:240px;
-    background: radial-gradient(circle, rgba(88,166,255,.1) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(77,212,191,.12) 0%, transparent 70%);
     pointer-events:none;
 }
-.hero-title { font-size:1.9rem; font-weight:700; color:var(--tp); margin:0 0 .3rem; line-height:1.2; }
-.hero-title span { color:var(--accent); }
-.hero-sub { font-size:.9rem; color:var(--tm); margin:0 0 .9rem; }
-.hero-badges { display:flex; gap:.45rem; flex-wrap:wrap; }
+.hero-title {
+    font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif;
+    font-size:2rem; font-weight:800; color:var(--tp); margin:0 0 .4rem; line-height:1.3;
+    letter-spacing:-0.01em;
+}
+.hero-title span { color:var(--gold); }
+.hero-sub { font-size:.92rem; color:var(--tm); margin:0 0 1rem; line-height:1.8; }
+.hero-badges { display:flex; gap:.5rem; flex-wrap:wrap; }
 .hbadge {
-    background:var(--surface2); border:1px solid var(--border);
-    border-radius:20px; padding:.2rem .7rem;
-    font-size:.75rem; color:var(--tm); font-family:'IBM Plex Mono',monospace;
+    background:rgba(255,255,255,.035); border:1px solid var(--border);
+    border-radius:20px; padding:.25rem .8rem;
+    font-size:.74rem; color:var(--tm); font-family:'Space Grotesk','IBM Plex Mono',monospace;
+    letter-spacing:.03em;
 }
 
 /* ── KPI Cards ── */
 .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
 .kpi-card {
-    background:var(--surface); border:1px solid var(--border);
-    border-radius:12px; padding:1.1rem 1.4rem;
+    background:rgba(255,255,255,.035); border:1px solid var(--border);
+    border-radius:15px; padding:1.2rem 1.4rem;
     position:relative; overflow:hidden;
 }
 .kpi-card::after {
     content:''; position:absolute; bottom:0; left:0; right:0;
-    height:3px; border-radius:0 0 12px 12px;
+    height:3px; border-radius:0 0 15px 15px;
 }
 .kpi-card.gold::after  { background:var(--gold); }
 .kpi-card.green::after { background:var(--pos); }
 .kpi-card.blue::after  { background:var(--accent); }
-.kpi-label { font-size:.76rem; color:var(--tm); margin-bottom:.3rem; }
-.kpi-value { font-size:1.75rem; font-weight:700; color:var(--tp); font-family:'IBM Plex Mono',monospace; line-height:1; }
-.kpi-sub   { font-size:.74rem; color:var(--tm); margin-top:.25rem; }
+.kpi-label { font-size:.78rem; color:var(--tm); margin-bottom:.35rem; }
+.kpi-value { font-size:1.8rem; font-weight:700; color:var(--tp); font-family:'IBM Plex Mono',monospace; line-height:1; }
+.kpi-sub   { font-size:.76rem; color:var(--tm); margin-top:.3rem; }
 
 /* ── Gradio overrides ── */
 .gr-box, .gr-form, .gr-panel, .gr-padded,
 div.svelte-1gfkfd6, div.svelte-10ogue4 {
-    background:var(--surface) !important;
+    background:rgba(255,255,255,.035) !important;
     border-color:var(--border) !important;
-    border-radius:12px !important;
+    border-radius:15px !important;
 }
 button.gr-button-primary, button[variant="primary"] {
-    background:var(--accent) !important; border:none !important;
-    color:#0D1117 !important; font-family:'IBM Plex Sans Arabic',sans-serif !important;
-    font-weight:600 !important; border-radius:8px !important;
-    transition: background .15s, transform .1s !important;
+    background:linear-gradient(100deg, var(--accent), #9fe2b5) !important; border:none !important;
+    color:#14201f !important; font-family:'IBM Plex Sans Arabic',sans-serif !important;
+    font-weight:700 !important; border-radius:10px !important;
+    box-shadow: 0 10px 28px rgba(77,212,191,.15);
+    transition: filter .15s, transform .1s !important;
 }
 button.gr-button-primary:hover, button[variant="primary"]:hover {
-    background:#79B8FF !important; transform:translateY(-1px) !important;
+    filter:brightness(1.07) !important; transform:translateY(-1px) !important;
 }
 button.gr-button-secondary, button[variant="secondary"] {
-    background:var(--surface) !important; border:1px solid var(--border) !important;
+    background:rgba(255,255,255,.035) !important; border:1px solid var(--border) !important;
     color:var(--tp) !important; font-family:'IBM Plex Sans Arabic',sans-serif !important;
-    border-radius:8px !important;
+    border-radius:10px !important;
 }
 input, textarea, select, .gr-input, .gr-textarea {
-    background:var(--surface) !important; border:1px solid var(--border) !important;
-    border-radius:8px !important; color:var(--tp) !important;
+    background:rgba(255,255,255,.035) !important; border:1px solid var(--border) !important;
+    border-radius:10px !important; color:var(--tp) !important;
     font-family:'IBM Plex Sans Arabic',sans-serif !important;
 }
 input:focus, textarea:focus {
     border-color:var(--accent) !important;
-    box-shadow:0 0 0 3px rgba(88,166,255,.12) !important; outline:none !important;
+    box-shadow:0 0 0 3px rgba(77,212,191,.12) !important; outline:none !important;
 }
 label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
 .gr-markdown h1,.gr-markdown h2,.gr-markdown h3 { color:var(--tp) !important; }
@@ -141,24 +152,24 @@ label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
 /* ── Radio "وضع التحليل" ── */
 .mode-radio label {
     display: inline-flex !important; align-items: center !important; gap: .4rem !important;
-    cursor: pointer !important; padding: .5rem 1rem !important;
-    border: 1px solid var(--border) !important; border-radius: 8px !important;
-    background: var(--surface) !important; color: var(--tm) !important;
+    cursor: pointer !important; padding: .5rem 1.1rem !important;
+    border: 1px solid var(--border) !important; border-radius: 10px !important;
+    background: rgba(255,255,255,.035) !important; color: var(--tm) !important;
     font-size: .875rem !important; font-weight: 500 !important;
     transition: all .15s !important; margin-left: .4rem !important;
 }
 .mode-radio label:has(input:checked) {
-    background: var(--surface2) !important;
+    background: rgba(77,212,191,.1) !important;
     border-color: var(--accent) !important; color: var(--tp) !important;
 }
 .mode-radio input[type=radio] { accent-color: var(--accent); }
 .mode-radio .wrap { display:flex; flex-direction:row; flex-wrap:wrap; gap:.4rem; }
 
 /* ── Result Cards ── */
-.result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.9rem; margin-top:1rem; }
+.result-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; margin-top:1rem; }
 .result-card {
-    background:var(--surface); border:1px solid var(--border);
-    border-radius:12px; padding:1.1rem 1.3rem; transition:border-color .2s, transform .15s;
+    background:rgba(255,255,255,.035); border:1px solid var(--border);
+    border-radius:15px; padding:1.2rem 1.4rem; transition:border-color .2s, transform .15s;
 }
 .result-card:hover { border-color:var(--accent); transform:translateY(-2px); }
 .result-card.winner { border-color:var(--gold) !important; }
@@ -172,37 +183,37 @@ label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
 .winner-badge { font-size:.68rem; color:var(--gold); }
 
 /* ── Section ── */
-.sec-title { font-size:.95rem; font-weight:600; color:var(--tp); margin:.5rem 0 .9rem; display:flex; align-items:center; gap:.4rem; }
-.divider { border:none; border-top:1px solid var(--border); margin:1.1rem 0; }
+.sec-title { font-size:.98rem; font-weight:700; color:var(--tp); margin:.5rem 0 .9rem; display:flex; align-items:center; gap:.4rem; }
+.divider { border:none; border-top:1px solid var(--border); margin:1.2rem 0; }
 
 /* ── Bench Table ── */
 .bench-table { width:100%; border-collapse:collapse; font-size:.855rem; }
 .bench-table th {
-    background:var(--surface2); color:var(--tm); font-weight:500;
-    padding:.55rem 1rem; text-align:right; border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.04); color:var(--tm); font-weight:500;
+    padding:.6rem 1rem; text-align:right; border-bottom:1px solid var(--border);
     font-size:.76rem; font-family:'IBM Plex Mono',monospace;
 }
-.bench-table td { padding:.6rem 1rem; border-bottom:1px solid var(--border); color:var(--tp); vertical-align:middle; }
+.bench-table td { padding:.65rem 1rem; border-bottom:1px solid var(--border); color:var(--tp); vertical-align:middle; }
 .bench-table tr:last-child td { border-bottom:none; }
-.bench-table tr:hover td { background:rgba(255,255,255,.02); }
-.rank { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; font-size:.7rem; font-weight:700; background:var(--surface2); color:var(--tm); }
-.rank.r1 { background:var(--gold); color:#000; }
-.rank.r2 { background:#9E9E9E; color:#000; }
-.rank.r3 { background:#CD7F32; color:#fff; }
+.bench-table tr:hover td { background:rgba(255,255,255,.025); }
+.rank { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; font-size:.7rem; font-weight:700; background:rgba(255,255,255,.06); color:var(--tm); }
+.rank.r1 { background:var(--gold); color:#14201f; }
+.rank.r2 { background:#b9c4cc; color:#14201f; }
+.rank.r3 { background:#d19a6a; color:#14201f; }
 .bar-cell { display:flex; align-items:center; gap:.45rem; }
-.mini-bar-wrap { flex:1; background:var(--surface2); border-radius:4px; height:4px; overflow:hidden; min-width:60px; }
+.mini-bar-wrap { flex:1; background:rgba(255,255,255,.06); border-radius:4px; height:4px; overflow:hidden; min-width:60px; }
 .mini-bar { height:100%; border-radius:4px; }
 
 /* ── Status boxes ── */
-.stat-box { padding:.65rem 1rem; border-radius:8px; font-size:.855rem; margin:.6rem 0; display:flex; align-items:center; gap:.5rem; }
-.stat-success { background:rgba(63,185,80,.1);  border:1px solid rgba(63,185,80,.3);  color:var(--pos); }
-.stat-error   { background:rgba(248,81,73,.1);  border:1px solid rgba(248,81,73,.3);  color:var(--neg); }
-.stat-info    { background:rgba(88,166,255,.1); border:1px solid rgba(88,166,255,.3); color:var(--accent); }
+.stat-box { padding:.75rem 1.1rem; border-radius:12px; font-size:.875rem; margin:.6rem 0; display:flex; align-items:center; gap:.5rem; font-weight:500; }
+.stat-success { background:rgba(52,211,153,.12);  border:1px solid rgba(52,211,153,.4);  color:var(--pos); }
+.stat-error   { background:rgba(255,107,107,.12); border:1px solid rgba(255,107,107,.4); color:var(--neg); }
+.stat-info    { background:rgba(77,212,191,.12);  border:1px solid rgba(77,212,191,.4);  color:var(--accent); }
 
 /* ── CMP table ── */
 .cmp-table { width:100%; border-collapse:collapse; font-size:.855rem; margin-top:.5rem; }
-.cmp-table th { background:var(--surface2); color:var(--tm); font-weight:500; padding:.55rem 1rem; text-align:right; border-bottom:1px solid var(--border); font-size:.76rem; }
-.cmp-table td { padding:.6rem 1rem; border-bottom:1px solid var(--border); color:var(--tp); }
+.cmp-table th { background:rgba(255,255,255,.04); color:var(--tm); font-weight:500; padding:.6rem 1rem; text-align:right; border-bottom:1px solid var(--border); font-size:.76rem; }
+.cmp-table td { padding:.65rem 1rem; border-bottom:1px solid var(--border); color:var(--tp); }
 .cmp-table tr:last-child td { border-bottom:none; }
 
 /* ── Dropdown: منع تداخل السهم مع النص ── */
@@ -227,15 +238,17 @@ label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
     position: relative;
     overflow: visible !important;
 }
+.gradio-container .tab-nav button { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+"""
 
 # ══════════════════════════════════════════════════════════════
 # Constants
 # ══════════════════════════════════════════════════════════════
 MODEL_COLORS = {
-    "tfidf":     "#58A6FF",
-    "fasttext":  "#D2A8FF",
-    "bilstm":    "#79C0FF",
-    "camelbert": "#3FB950",
+    "tfidf":     "#4dd4bf",
+    "fasttext":  "#c9a0ff",
+    "bilstm":    "#7fd8ff",
+    "camelbert": "#34d399",
 }
 MODEL_SHORT = {
     "tfidf":     "TF-IDF",
@@ -245,10 +258,10 @@ MODEL_SHORT = {
 }
 
 PLOT_CFG = dict(
-    plot_bgcolor="#0D1117", paper_bgcolor="#0D1117",
-    font=dict(family="IBM Plex Mono, monospace", color="#8B949E"),
+    plot_bgcolor="#101820", paper_bgcolor="#101820",
+    font=dict(family="IBM Plex Mono, monospace", color="#9aa8b5"),
 )
-GRID = "#21262D"
+GRID = "rgba(192,210,221,.13)"
 
 MODEL_CHOICES = [(v, k) for k, v in MODEL_OPTIONS.items()]
 
@@ -299,8 +312,8 @@ def result_cards_html(results: list, keys: list) -> str:
         cls    = label_cls(res["label"])
         winner = res["confidence"] == best and len(results) > 1
         conf   = res["confidence"] * 100
-        bclr   = {"pos": "#3FB950", "neg": "#F85149", "neu": "#58A6FF"}[cls]
-        color  = MODEL_COLORS.get(key, "#58A6FF")
+        bclr   = {"pos": "#34d399", "neg": "#ff6b6b", "neu": "#4dd4bf"}[cls]
+        color  = MODEL_COLORS.get(key, "#4dd4bf")
         wbadge = '<div class="winner-badge">🏆 الأعلى ثقةً</div>' if winner else ""
         wcls   = "winner" if winner else ""
         lbl_ar = label_ar(res["label"])
@@ -325,14 +338,14 @@ def bench_table_html(bench_df: pd.DataFrame) -> str:
     for i, row in df.iterrows():
         rc  = ranks[i] if i < 4 else ""
         bw  = (row["accuracy"] / max_acc) * 100
-        lc  = "#3FB950" if row["avg_latency_ms"] < 5 else ("#E3B341" if row["avg_latency_ms"] < 20 else "#F85149")
+        lc  = "#34d399" if row["avg_latency_ms"] < 5 else ("#ffbd69" if row["avg_latency_ms"] < 20 else "#ff6b6b")
         lbw = (row["avg_latency_ms"] / max_lat) * 100
         rows += (
             f'<tr>'
             f'<td><span class="rank {rc}">{i+1}</span></td>'
             f'<td style="font-weight:600;">{row["model_name"]}</td>'
             f'<td><div class="bar-cell">'
-            f'<div class="mini-bar-wrap"><div class="mini-bar" style="width:{bw:.0f}%;background:#58A6FF;"></div></div>'
+            f'<div class="mini-bar-wrap"><div class="mini-bar" style="width:{bw:.0f}%;background:#4dd4bf;"></div></div>'
             f'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["accuracy"]*100:.2f}%</span>'
             f'</div></td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["macro_f1"]*100:.2f}%</td>'
@@ -396,27 +409,27 @@ def make_acc_chart(df: pd.DataFrame):
     fig = go.Figure()
     fig.add_trace(go.Bar(
         name="Accuracy", y=df_s["model_name"], x=df_s["accuracy"],
-        orientation="h", marker_color="#58A6FF", marker_line_width=0,
+        orientation="h", marker_color="#4dd4bf", marker_line_width=0,
         text=[f"{v*100:.1f}%" for v in df_s["accuracy"]],
         textposition="outside",
-        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#C9D1D9"),
+        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#e8edf2"),
     ))
     fig.add_trace(go.Bar(
         name="Macro F1", y=df_s["model_name"], x=df_s["macro_f1"],
-        orientation="h", marker_color="#3FB950", marker_line_width=0,
+        orientation="h", marker_color="#34d399", marker_line_width=0,
         text=[f"{v*100:.1f}%" for v in df_s["macro_f1"]],
         textposition="outside", opacity=0.75,
-        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#C9D1D9"),
+        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#e8edf2"),
     ))
     fig.update_layout(
         **PLOT_CFG,
         height=270,
         margin=dict(l=0, r=70, t=36, b=0),
         barmode="group", bargap=0.3, bargroupgap=0.08,
-        title=dict(text="Accuracy & Macro F1", font=dict(size=13, color="#C9D1D9"), x=0),
+        title=dict(text="Accuracy & Macro F1", font=dict(size=13, color="#e8edf2"), x=0),
         xaxis=dict(range=[0, 1.18], showgrid=True, gridcolor=GRID,
                    zeroline=False, tickformat=".0%", tickfont=dict(size=10)),
-        yaxis=dict(showgrid=False, tickfont=dict(size=11, color="#C9D1D9")),
+        yaxis=dict(showgrid=False, tickfont=dict(size=11, color="#e8edf2")),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
                     font=dict(size=11), bgcolor="rgba(0,0,0,0)"),
     )
@@ -425,7 +438,7 @@ def make_acc_chart(df: pd.DataFrame):
 def make_lat_chart(df: pd.DataFrame):
     df_s = df.sort_values("avg_latency_ms")
     short_names = [_short(n) for n in df_s["model_name"]]
-    colors = ["#3FB950" if v < 5 else ("#E3B341" if v < 20 else "#F85149")
+    colors = ["#34d399" if v < 5 else ("#ffbd69" if v < 20 else "#ff6b6b")
               for v in df_s["avg_latency_ms"]]
     fig = go.Figure()
     fig.add_trace(go.Bar(
@@ -433,36 +446,36 @@ def make_lat_chart(df: pd.DataFrame):
         orientation="h", marker_color=colors, marker_line_width=0,
         text=[f"{v:.2f} ms" for v in df_s["avg_latency_ms"]],
         textposition="outside",
-        textfont=dict(family="IBM Plex Mono,monospace", size=12, color="#C9D1D9"),
+        textfont=dict(family="IBM Plex Mono,monospace", size=12, color="#e8edf2"),
         customdata=df_s["model_name"],
         hovertemplate="<b>%{customdata}</b><br>Latency: %{x:.3f} ms<extra></extra>",
     ))
     fig.add_vline(
         x=10, line_dash="dash", line_color="rgba(255,255,255,.18)", line_width=1,
         annotation_text=" 10 ms", annotation_position="top right",
-        annotation_font_size=10, annotation_font_color="#8B949E",
+        annotation_font_size=10, annotation_font_color="#9aa8b5",
     )
     fig.update_layout(
         **PLOT_CFG,
         height=270,
         margin=dict(l=0, r=100, t=36, b=0),
-        title=dict(text="CPU Latency (ms/tweet) — الأقل أسرع", font=dict(size=13, color="#C9D1D9"), x=0),
+        title=dict(text="CPU Latency (ms/tweet) — الأقل أسرع", font=dict(size=13, color="#e8edf2"), x=0),
         showlegend=False,
         xaxis=dict(showgrid=True, gridcolor=GRID, zeroline=False,
                    ticksuffix=" ms", tickfont=dict(size=10)),
-        yaxis=dict(showgrid=False, tickfont=dict(size=12, color="#C9D1D9")),
+        yaxis=dict(showgrid=False, tickfont=dict(size=12, color="#e8edf2")),
     )
     return fig
 
 def make_scatter_chart(df: pd.DataFrame):
     keys   = ["tfidf", "fasttext", "bilstm", "camelbert"]
-    colors = [MODEL_COLORS.get(k, "#58A6FF") for k in keys]
+    colors = [MODEL_COLORS.get(k, "#4dd4bf") for k in keys]
     # textposition مختلف لكل نقطة عشان الـ labels ما تتداخلش
     # TF-IDF و Bi-LSTM قريبين من بعض في الـ X → نحط واحد فوق وواحد تحت
     text_positions = ["top center", "bottom center", "top center", "bottom center"]
     fig = go.Figure()
     for i, (_, row) in enumerate(df.iterrows()):
-        c     = colors[i] if i < len(colors) else "#58A6FF"
+        c     = colors[i] if i < len(colors) else "#4dd4bf"
         short = _short(row["model_name"])
         tpos  = text_positions[i] if i < len(text_positions) else "top center"
         fig.add_trace(go.Scatter(
@@ -470,7 +483,7 @@ def make_scatter_chart(df: pd.DataFrame):
             mode="markers+text",
             marker=dict(size=18, color=c, line=dict(width=2, color="rgba(255,255,255,.2)")),
             text=[short], textposition=tpos,
-            textfont=dict(size=11, color="#C9D1D9", family="IBM Plex Mono,monospace"),
+            textfont=dict(size=11, color="#e8edf2", family="IBM Plex Mono,monospace"),
             name=row["model_name"],
             hovertemplate=(
                 "<b>" + row["model_name"] + "</b><br>"
@@ -483,7 +496,7 @@ def make_scatter_chart(df: pd.DataFrame):
         **PLOT_CFG,
         height=310,
         margin=dict(l=50, r=20, t=40, b=50),
-        title=dict(text="دقة مقابل سرعة — كل نقطة = نموذج", font=dict(size=13, color="#C9D1D9"), x=0),
+        title=dict(text="دقة مقابل سرعة — كل نقطة = نموذج", font=dict(size=13, color="#e8edf2"), x=0),
         xaxis=dict(title=dict(text="CPU Latency (ms)", font=dict(size=11)),
                    showgrid=True, gridcolor=GRID, zeroline=False, tickfont=dict(size=10)),
         yaxis=dict(title=dict(text="Accuracy", font=dict(size=11)),
@@ -499,22 +512,22 @@ def make_cmp_chart(tfidf_r, camel_r):
     cv = [camel_r["accuracy"], camel_r["macro_f1"]]
     fig.add_trace(go.Bar(
         name="TF-IDF", x=metrics, y=tv,
-        marker_color="#58A6FF", marker_line_width=0,
+        marker_color="#4dd4bf", marker_line_width=0,
         text=[f"{v*100:.1f}%" for v in tv], textposition="outside",
-        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#C9D1D9"),
+        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#e8edf2"),
     ))
     fig.add_trace(go.Bar(
         name="CAMeLBERT Emb", x=metrics, y=cv,
-        marker_color="#3FB950", marker_line_width=0,
+        marker_color="#34d399", marker_line_width=0,
         text=[f"{v*100:.1f}%" for v in cv], textposition="outside",
-        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#C9D1D9"),
+        textfont=dict(family="IBM Plex Mono,monospace", size=11, color="#e8edf2"),
     ))
     fig.update_layout(
         **PLOT_CFG,
         height=240,
         margin=dict(l=0, r=50, t=36, b=0),
         barmode="group", bargap=0.4, bargroupgap=0.1,
-        xaxis=dict(showgrid=False, tickfont=dict(size=12, color="#C9D1D9")),
+        xaxis=dict(showgrid=False, tickfont=dict(size=12, color="#e8edf2")),
         yaxis=dict(range=[0, 1.18], showgrid=True, gridcolor=GRID,
                    tickformat=".0%", zeroline=False, tickfont=dict(size=10)),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
@@ -597,18 +610,18 @@ def run_training(file, text_col: str, label_col: str):
         t, c   = bundle["tfidf"], bundle["camelbert_emb"]
         t_win  = t["accuracy"] >= c["accuracy"]
         def _h(v, w):
-            clr = "#3FB950" if w else "var(--tp)"
+            clr = "#34d399" if w else "var(--tp)"
             return f'<b style="color:{clr};">{v*100:.2f}%</b>'
         cmp = (
             '<table class="cmp-table"><thead><tr>'
             '<th>النموذج</th><th>Accuracy</th><th>Macro F1</th><th>وقت التدريب</th><th>Latency</th>'
             '</tr></thead><tbody>'
-            f'<tr><td style="color:#58A6FF;font-weight:600;">{t["model_name"]}</td>'
+            f'<tr><td style="color:#4dd4bf;font-weight:600;">{t["model_name"]}</td>'
             f'<td>{_h(t["accuracy"], t_win)}</td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["macro_f1"]*100:.2f}%</td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["train_time_sec"]} ث</td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["avg_latency_ms"]} ms</td></tr>'
-            f'<tr><td style="color:#3FB950;font-weight:600;">{c["model_name"]}</td>'
+            f'<tr><td style="color:#34d399;font-weight:600;">{c["model_name"]}</td>'
             f'<td>{_h(c["accuracy"], not t_win)}</td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["macro_f1"]*100:.2f}%</td>'
             f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["train_time_sec"]} ث</td>'
@@ -686,6 +699,7 @@ with gr.Blocks(css=CUSTOM_CSS, title="Arabic Sentiment Arena") as demo:
 
     gr.HTML("""
     <div class="hero-wrap">
+        <div style="color:var(--accent);font:600 .76rem 'IBM Plex Mono',monospace;letter-spacing:.16em;margin-bottom:.4rem;">ARABIC SENTIMENT ANALYSIS</div>
         <div class="hero-title">Arabic Sentiment <span>Arena</span> 🎯</div>
         <p class="hero-sub">منصة مقارنة وتحليل المشاعر العربية — 4 مدارس من تعلم الآلة والتعلم العميق والـ Transformers</p>
         <div class="hero-badges">
