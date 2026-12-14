@@ -320,6 +320,12 @@ def get_encoder():
     enc.eval()
     return tok, enc
 
+# دالة top-level متزينة بـ @spaces.GPU عشان ZeroGPU يقدر يكتشفها
+# وقت الـ startup scan (ما كانتش متكشفة وهي متعرّفة جوه with-block).
+@spaces.GPU
+def _zerogpu_hook():
+    return ""
+
 # ══════════════════════════════════════════════════════════════
 # HTML helpers
 # ══════════════════════════════════════════════════════════════
@@ -896,10 +902,8 @@ with gr.Blocks(css=CUSTOM_CSS, title="Arabic Sentiment Arena") as demo:
             cb_file.change(inspect_custom_batch, cb_file, [cb_col_dd, cb_info])
             cb_btn.click(run_custom_batch, [cb_file, cb_col_dd, cb_model_dd, bundle_state], [cb_status, cb_dl])
 
-    @spaces.GPU
-    def _zerogpu_hook(): return ""
-    _hidden = gr.Button(visible=False)
-    _hidden.click(_zerogpu_hook, outputs=gr.Textbox(visible=False))
+        _hidden = gr.Button(visible=False)
+        _hidden.click(_zerogpu_hook, outputs=gr.Textbox(visible=False))
 
 if __name__ == "__main__":
     demo.launch()
