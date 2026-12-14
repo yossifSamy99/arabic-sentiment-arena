@@ -96,6 +96,14 @@ footer { display: none !important; }
     letter-spacing:.03em;
 }
 
+/* ── Info cards (تحت الهيرو) ── */
+.info-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
+.info-card {
+    padding:1rem 1.2rem; border:1px solid var(--border); border-radius:15px;
+    background:rgba(255,255,255,.035); line-height:1.8; font-size:.86rem; color:var(--tm);
+}
+.info-card strong { color:var(--accent); display:block; font-size:1rem; margin-bottom:.15rem; }
+
 /* ── KPI Cards ── */
 .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.5rem; }
 .kpi-card {
@@ -148,6 +156,27 @@ input:focus, textarea:focus {
 label, .gr-label { color:var(--tm) !important; font-size:.82rem !important; }
 .gr-markdown h1,.gr-markdown h2,.gr-markdown h3 { color:var(--tp) !important; }
 .gr-markdown p,.gr-markdown li { color:var(--tm) !important; }
+
+/* ── RTL: كل نصوص الإدخال والقوائم تتماشى مع العربي ── */
+.gradio-container textarea,
+.gradio-container input[type="text"],
+.gradio-container input[type="search"] {
+    direction: rtl !important; text-align: right !important;
+}
+.gradio-container [data-testid="dropdown"] input,
+.gradio-container .gr-dropdown input,
+.gradio-container ul.options, .gradio-container ul.options li {
+    direction: rtl !important; text-align: right !important;
+}
+/* أي رقم أو نص إنجليزي داخل محتوى عربي يفضل متماسك مع بعضه (مش بيتقلب) */
+.ltr-num { unicode-bidi: isolate; direction: ltr; }
+.gradio-container .tab-nav button {
+    font-family: 'IBM Plex Sans Arabic', sans-serif !important;
+    font-weight: 600 !important;
+}
+/* عناوين الأكورديون والفايل بولدر RTL */
+.gradio-container .label-wrap, .gradio-container .file-wrap,
+.gradio-container .wrap-inner { direction: rtl; }
 
 /* ── Radio "وضع التحليل" ── */
 .mode-radio label {
@@ -323,7 +352,8 @@ def result_cards_html(results: list, keys: list) -> str:
             f'{wbadge}'
             f'<div class="rc-label-{cls}">{lbl_ar}</div>'
             f'<div class="rc-bar-wrap"><div class="rc-bar" style="width:{conf:.1f}%;background:{bclr};"></div></div>'
-            f'<div class="rc-meta"><span>ثقة {conf:.1f}%</span><span>{res["latency_ms"]} ms</span></div>'
+            f'<div class="rc-meta"><span>ثقة <span class="ltr-num">{conf:.1f}%</span></span>'
+            f'<span class="ltr-num">{res["latency_ms"]} ms</span></div>'
             f'</div>'
         )
     cards += "</div>"
@@ -346,12 +376,12 @@ def bench_table_html(bench_df: pd.DataFrame) -> str:
             f'<td style="font-weight:600;">{row["model_name"]}</td>'
             f'<td><div class="bar-cell">'
             f'<div class="mini-bar-wrap"><div class="mini-bar" style="width:{bw:.0f}%;background:#4dd4bf;"></div></div>'
-            f'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["accuracy"]*100:.2f}%</span>'
+            f'<span class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["accuracy"]*100:.2f}%</span>'
             f'</div></td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["macro_f1"]*100:.2f}%</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;">{row["macro_f1"]*100:.2f}%</td>'
             f'<td><div class="bar-cell">'
             f'<div class="mini-bar-wrap"><div class="mini-bar" style="width:{lbw:.0f}%;background:{lc};"></div></div>'
-            f'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;color:{lc};">{row["avg_latency_ms"]} ms</span>'
+            f'<span class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;color:{lc};">{row["avg_latency_ms"]} ms</span>'
             f'</div></td>'
             f'</tr>'
         )
@@ -468,22 +498,50 @@ def make_lat_chart(df: pd.DataFrame):
     return fig
 
 def make_scatter_chart(df: pd.DataFrame):
-    keys   = ["tfidf", "fasttext", "bilstm", "camelbert"]
-    colors = [MODEL_COLORS.get(k, "#4dd4bf") for k in keys]
-    # textposition مختلف لكل نقطة عشان الـ labels ما تتداخلش
-    # TF-IDF و Bi-LSTM قريبين من بعض في الـ X → نحط واحد فوق وواحد تحت
-    text_positions = ["top center", "bottom center", "top center", "bottom center"]
+    # لون كل نقطة بيتحدد من اسم الموديل نفسه مش من ترتيب الصف، عشان
+    # ما يحصلش لبس لو ترتيب df اتغيّر.
+    name_to_key = {
+        "tfidf": "tfidf", "fasttext": "fasttext",
+        "bilstm": "bilstm", "camelbert": "camelbert",
+    }
+    def _key_for(model_name: str) -> str:
+        n = model_name.lower()
+        for k in name_to_key:
+            if k in n.replace("-", "").replace(" ", "").replace("_", ""):
+                return k
+        return "tfidf"
+
+    x_vals = df["avg_latency_ms"].tolist()
+    x_span = max(x_vals) - min(x_vals) or 1.0
+    close_thresh = x_span * 0.12  # نقط قريبة من بعضها في الـ X
+
+    # رتّب الصفوف حسب X عشان نقدر نبدّل فوق/تحت للنقط المتلاصقة بس
+    order = sorted(range(len(df)), key=lambda i: x_vals[i])
+    text_positions = [None] * len(df)
+    for rank, idx in enumerate(order):
+        if rank == 0:
+            text_positions[idx] = "top center"
+            continue
+        prev_idx = order[rank - 1]
+        if abs(x_vals[idx] - x_vals[prev_idx]) < close_thresh:
+            # نقلب الاتجاه عن اللي قبلها عشان النصوص متتداخلش
+            prev_pos = text_positions[prev_idx]
+            text_positions[idx] = "bottom center" if prev_pos == "top center" else "top center"
+        else:
+            text_positions[idx] = "top center"
+
     fig = go.Figure()
     for i, (_, row) in enumerate(df.iterrows()):
-        c     = colors[i] if i < len(colors) else "#4dd4bf"
+        key   = _key_for(row["model_name"])
+        c     = MODEL_COLORS.get(key, "#4dd4bf")
         short = _short(row["model_name"])
-        tpos  = text_positions[i] if i < len(text_positions) else "top center"
         fig.add_trace(go.Scatter(
             x=[row["avg_latency_ms"]], y=[row["accuracy"]],
             mode="markers+text",
-            marker=dict(size=18, color=c, line=dict(width=2, color="rgba(255,255,255,.2)")),
-            text=[short], textposition=tpos,
+            marker=dict(size=16, color=c, line=dict(width=2, color="rgba(16,24,32,.6)")),
+            text=[short], textposition=text_positions[i],
             textfont=dict(size=11, color="#e8edf2", family="IBM Plex Mono,monospace"),
+            cliponaxis=False,
             name=row["model_name"],
             hovertemplate=(
                 "<b>" + row["model_name"] + "</b><br>"
@@ -492,15 +550,17 @@ def make_scatter_chart(df: pd.DataFrame):
             ),
             showlegend=False,
         ))
+    x_pad = max(x_span * 0.22, 1.0)
     fig.update_layout(
         **PLOT_CFG,
-        height=310,
-        margin=dict(l=50, r=20, t=40, b=50),
+        height=340,
+        margin=dict(l=50, r=30, t=40, b=50),
         title=dict(text="دقة مقابل سرعة — كل نقطة = نموذج", font=dict(size=13, color="#e8edf2"), x=0),
         xaxis=dict(title=dict(text="CPU Latency (ms)", font=dict(size=11)),
+                   range=[min(x_vals) - x_pad, max(x_vals) + x_pad],
                    showgrid=True, gridcolor=GRID, zeroline=False, tickfont=dict(size=10)),
         yaxis=dict(title=dict(text="Accuracy", font=dict(size=11)),
-                   range=[0.65, 1.0], showgrid=True, gridcolor=GRID,
+                   range=[0.65, 1.04], showgrid=True, gridcolor=GRID,
                    zeroline=False, tickformat=".0%", tickfont=dict(size=10)),
     )
     return fig
@@ -558,8 +618,8 @@ def run_analysis(tweet: str, mode: str, single_key: str):
         rows_list.append(
             f"<tr><td>{r['model_name']}</td>"
             f"<td>{r['label']}</td>"
-            f"<td style='{mono}'>{r['confidence']*100:.1f}%</td>"
-            f"<td style='{mono}'>{r['latency_ms']} ms</td></tr>"
+            f"<td class='ltr-num' style='{mono}'>{r['confidence']*100:.1f}%</td>"
+            f"<td class='ltr-num' style='{mono}'>{r['latency_ms']} ms</td></tr>"
         )
     rows = "".join(rows_list)
     detail = (
@@ -617,20 +677,20 @@ def run_training(file, text_col: str, label_col: str):
             '<th>النموذج</th><th>Accuracy</th><th>Macro F1</th><th>وقت التدريب</th><th>Latency</th>'
             '</tr></thead><tbody>'
             f'<tr><td style="color:#4dd4bf;font-weight:600;">{t["model_name"]}</td>'
-            f'<td>{_h(t["accuracy"], t_win)}</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["macro_f1"]*100:.2f}%</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["train_time_sec"]} ث</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{t["avg_latency_ms"]} ms</td></tr>'
+            f'<td class="ltr-num">{_h(t["accuracy"], t_win)}</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{t["macro_f1"]*100:.2f}%</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{t["train_time_sec"]} ث</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{t["avg_latency_ms"]} ms</td></tr>'
             f'<tr><td style="color:#34d399;font-weight:600;">{c["model_name"]}</td>'
-            f'<td>{_h(c["accuracy"], not t_win)}</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["macro_f1"]*100:.2f}%</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["train_time_sec"]} ث</td>'
-            f'<td style="font-family:\'IBM Plex Mono\',monospace;">{c["avg_latency_ms"]} ms</td></tr>'
+            f'<td class="ltr-num">{_h(c["accuracy"], not t_win)}</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{c["macro_f1"]*100:.2f}%</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{c["train_time_sec"]} ث</td>'
+            f'<td class="ltr-num" style="font-family:\'IBM Plex Mono\',monospace;">{c["avg_latency_ms"]} ms</td></tr>'
             '</tbody></table>'
         )
         status = (f'<div class="stat-box stat-success">'
-                  f'✅ تدريب على {bundle["dataset_info"]["train_rows"]} صف'
-                  f' | تقييم على {bundle["dataset_info"]["val_rows"]} صف</div>')
+                  f'✅ تدريب على <span class="ltr-num">{bundle["dataset_info"]["train_rows"]}</span> صف'
+                  f' | تقييم على <span class="ltr-num">{bundle["dataset_info"]["val_rows"]}</span> صف</div>')
         return status, cmp, make_cmp_chart(t, c), bundle, \
                '<div class="stat-box stat-info">💡 اكتب جملة أدناه لاختبار النموذجين</div>'
     except GuardrailError as ge:
@@ -709,6 +769,13 @@ with gr.Blocks(css=CUSTOM_CSS, title="Arabic Sentiment Arena") as demo:
             <span class="hbadge">CAMeLBERT-Mix ✦</span>
             <span class="hbadge">58K tweets</span>
         </div>
+    </div>""")
+
+    gr.HTML("""
+    <div class="info-row">
+        <div class="info-card"><strong>4 نماذج</strong>كلاسيكي وتعلم عميق وTransformers جنباً إلى جنب</div>
+        <div class="info-card"><strong>عربي بالكامل</strong>مصري وخليجي وفصحى في نفس المحرك</div>
+        <div class="info-card"><strong>مقارنة مباشرة</strong>ثقة وزمن استجابة لكل نموذج فور الإدخال</div>
     </div>""")
 
     gr.HTML(kpi_html())
